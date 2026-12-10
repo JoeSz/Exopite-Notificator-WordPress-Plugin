@@ -133,6 +133,16 @@ Updates: since 20261210 the plugin updates from its GitHub releases (https://git
 
 Private repository: the plugin needs a GitHub token (fine-grained, "Contents: Read-only", for its repository). Enter it with the pencil in the plugin's row on the plugin list or under Settings > Exopite Updates (one token per plugin, stored encrypted, never shown again, only sent to api.github.com), or in wp-config.php: define( 'EXOPITE_GITHUB_TOKENS', array( 'owner/repository' => '...' ) ); (wins over a saved token; the key may also be the plugin folder name), or one token for all: define( 'EXOPITE_GITHUB_TOKEN', '...' );. The plugin list shows the state in the plugin's row; if a token is missing or does not work (expired, wrong, no access), a notice is shown on the dashboard, the plugin list and the update page (it can be hidden for good, the plugin list row stays). The results of the last checks are also stored in the site option exopite_github_update_status (no tokens) for site monitors.
 
+Creating the token on GitHub (needed only while the repository is private):
+
+1. Settings > Developer settings > Personal access tokens > Fine-grained tokens > Generate new token, direct link: https://github.com/settings/personal-access-tokens/new
+2. Token name: e.g. Exopite Updates. Expiration: as you like; GitHub sends an e-mail before it expires, then use "Regenerate token" and enter the new value on the sites.
+3. Resource owner: JoeSz (the owner of the repository).
+4. Repository access: "Only select repositories" and choose Exopite-Notificator-WordPress-Plugin (more repositories can be added later with "Edit", the token value stays the same).
+5. Permissions > Repository permissions > Contents: Read-only ("Metadata: Read-only" is added by itself). Nothing else.
+6. "Generate token" and copy it at once: GitHub shows it only once (it starts with github_pat_).
+7. Enter it on the site (see above). Your tokens: https://github.com/settings/personal-access-tokens
+
 == Frequently Asked Questions ==
 
 = A question that someone might have =
