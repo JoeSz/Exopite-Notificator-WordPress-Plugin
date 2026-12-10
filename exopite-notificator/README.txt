@@ -131,7 +131,7 @@ public function use_notificator_action_hook( $notificator_object ) {
 
 Updates: since 20261210 the plugin updates from its GitHub releases (https://github.com/JoeSz/Exopite-Notificator-WordPress-Plugin/releases), checked at most every 48 hours. Install 20261210 by hand once (replace the plugin folder). Switch off: define( 'EXOPITE_NOTIFICATOR_UPDATE_CHECKER', false ); in wp-config.php.
 
-Private repository: enter a GitHub token under Settings > Exopite Updates (fine-grained token, "Contents: Read-only", only the repositories of the plugins; stored encrypted, never shown again) or in wp-config.php: define( 'EXOPITE_GITHUB_TOKEN', '...' ); (wins over the saved one). One token serves all Exopite plugins and is only sent to api.github.com. The page also shows the result of the last check per plugin. Without a token a private repository is skipped silently (next try after 24 hours).
+Private repository: the plugin needs a GitHub token (fine-grained, "Contents: Read-only", for its repository). Enter it with the pencil in the plugin's row on the plugin list or under Settings > Exopite Updates (one token per plugin, stored encrypted, never shown again, only sent to api.github.com), or in wp-config.php: define( 'EXOPITE_GITHUB_TOKENS', array( 'owner/repository' => '...' ) ); (wins over a saved token; the key may also be the plugin folder name), or one token for all: define( 'EXOPITE_GITHUB_TOKEN', '...' );. The plugin list shows the state in the plugin's row; if a token is missing or does not work (expired, wrong, no access), a notice is shown on the dashboard, the plugin list and the update page (it can be hidden for good, the plugin list row stays). The results of the last checks are also stored in the site option exopite_github_update_status (no tokens) for site monitors.
 
 == Frequently Asked Questions ==
 
@@ -155,7 +155,7 @@ directory take precedence. For example, `/assets/screenshot-1.png` would win ove
 
 = 20261210 =
 * NEW: updates from the GitHub releases (Plugins > Updates, checked at most every 48 hours), on by default; EXOPITE_NOTIFICATOR_UPDATE_CHECKER false switches it off. Install this version by hand once
-* NEW: GitHub token for private repositories (Settings > Exopite Updates or EXOPITE_GITHUB_TOKEN in wp-config.php), one token for all Exopite plugins, stored encrypted
+* NEW: GitHub token for private repositories (Settings > Exopite Updates or EXOPITE_GITHUB_TOKEN in wp-config.php), one token per plugin (pencil on the plugin list), stored encrypted; notice if a token is missing or does not work
 * REMOVED: Plugin Update Checker (vendors/plugin-update-checker) and update.joeszalai.org, the upgrade notice from readme.txt
 
 = 20261118 =
