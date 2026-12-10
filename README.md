@@ -2,10 +2,10 @@
 ## WordPress Plugin
 
 - Author: Joe Szalai
-- Version: 20201113
+- Version: 20261210
 - Plugin URL: https://www.joeszalai.org/exopite/exopite-notificator/
 - Demo URL: https://www.joeszalai.org/exopite/exopite-notificator/
-- Theme GitHub URL: https://github.com/JoeSz/Exopite-Notificator
+- GitHub URL: https://github.com/JoeSz/Exopite-Notificator-WordPress-Plugin
 - Author URL: https://www.joeszalai.org/
 - License: GNU General Public License v3 or later
 - License URI: http://www.gnu.org/licenses/gpl-3.0.html
@@ -131,7 +131,7 @@ public function use_notificator_action_hook( $notificator_object ) {
 
 ## Installation
 
-1. [x] Upload `exopite-multifilter` to the `/wp-content/plugins/exopite-responsive-displayer/` directory
+1. [x] Upload `exopite-notificator` to the `/wp-content/plugins/exopite-notificator/` directory
 
 OR
 
@@ -139,12 +139,20 @@ OR
 
 2. [x] Activate the plugin through the 'Plugins' menu in WordPress
 
+## Updates
+
+Since 20261210 the plugin updates from its GitHub releases (https://github.com/JoeSz/Exopite-Notificator-WordPress-Plugin/releases): it asks GitHub at most every 48 hours (if GitHub does not answer or the repository is private, again after 24 hours) and WordPress shows a new version under Plugins > Updates (auto-updates work too). Version 20261210 has to be installed by hand once (replace the plugin folder). To check at once: `wp transient delete exopite_notificator_github_release --network`. Switch the update check off in wp-config.php: `define( 'EXOPITE_NOTIFICATOR_UPDATE_CHECKER', false );`
+
+Private repository: enter a GitHub token under Settings > Exopite Updates (fine-grained token, "Contents: Read-only", only the repositories of the plugins; stored encrypted, never shown again) or in wp-config.php: `define( 'EXOPITE_GITHUB_TOKEN', '...' );` (wins over the saved one). One token serves all Exopite plugins and is only sent to api.github.com. The page also shows the result of the last check per plugin. Without a token a private repository is skipped silently (next try after 24 hours).
+
+Publishing a new version (for the maintainer): raise the version in `exopite-notificator.php` (header and `EXOPITE_NOTIFICATOR_VERSION`) and in `README.txt`, commit and push, build the zip in the repository root with `git archive --format=zip -o exopite-notificator.zip HEAD exopite-notificator`, then create a GitHub release with the tag = the version (e.g. `20261210`) and attach `exopite-notificator.zip`. The release notes are shown as changelog in WordPress.
+
 ## Requirements
 
 #### Server
 
 * WordPress 4.0+ (May work with earlier versions too)
-* PHP 5.3+ (Required)
+* PHP 7.0+ (Required)
 * jQuery 1.9.1+
 
 ##### Browsers
@@ -156,6 +164,13 @@ OR
 * Tested on Android phone 5.0+, Android tablet 5.1+, Windows 10
 
 ## Changelog
+
+##### 20261210
+* NEW: updates from the GitHub releases (Plugins > Updates, checked at most every 48 hours), on by default; EXOPITE_NOTIFICATOR_UPDATE_CHECKER false switches it off. Install this version by hand once
+* NEW: GitHub token for private repositories (Settings > Exopite Updates or EXOPITE_GITHUB_TOKEN in wp-config.php), one token for all Exopite plugins, stored encrypted
+* REMOVED: Plugin Update Checker (vendors/plugin-update-checker) and update.joeszalai.org, the upgrade notice from readme.txt
+
+The version 20261118 is listed in exopite-notificator/README.txt.
 
 ##### 20201113
 * Add NextCloud Talk to send messages

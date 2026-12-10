@@ -16,7 +16,7 @@
  * Plugin Name:       Exopite Notificator
  * Plugin URI:        https://joe.szalai.org/exopite/exopite-notificator
  * Description:       Notify by emails or Telegram chats on selected actions. This plugin is created for security reason, more presiecly for information about potentially dangerous activities.
- * Version:           20261118
+ * Version:           20261210
  * Author:            Joe Szalai
  * Author URI:        https://joe.szalai.org
  * License:           GPL-2.0+
@@ -24,6 +24,7 @@
  * Text Domain:       exopite-notificator
  * Domain Path:       /languages
  * Requires Plugins:  exopite-simple-options
+ * Update URI:        https://github.com/JoeSz/Exopite-Notificator-WordPress-Plugin
  */
 /**
  * This plugin is created for security reason, more presiecly for information about potentially dangerous activities.
@@ -106,7 +107,7 @@ if ( ! defined( 'WPINC' ) ) {
  * Start at version 1.0.0 and use SemVer - https://semver.org
  * Rename this for your plugin and update it as you release new versions.
  */
-define( 'EXOPITE_NOTIFICATOR_VERSION', '20261118' );
+define( 'EXOPITE_NOTIFICATOR_VERSION', '20261210' );
 define( 'EXOPITE_NOTIFICATOR_PLUGIN_NAME', 'exopite-notificator' );
 define( 'EXOPITE_NOTIFICATOR_PATH', plugin_dir_path( __FILE__ ) );
 
@@ -134,60 +135,21 @@ register_activation_hook( __FILE__, 'activate_exopite_notificator' );
 register_deactivation_hook( __FILE__, 'deactivate_exopite_notificator' );
 
 /**
- * Update
+ * Updates from the GitHub releases (admin screens and the background auto-update).
  *
- * Self-update through Plugin Update Checker 6.0 (vendors/plugin-update-checker).
- * Switched off: nothing is loaded unless wp-config.php sets
- * define( 'EXOPITE_NOTIFICATOR_UPDATE_CHECKER', true );
- * Plugin Update Checker 6.0 requires PHP 7.4, on older PHP versions it is not loaded (the plugin itself works).
+ * On by default. Switch it off in wp-config.php with
+ * define( 'EXOPITE_NOTIFICATOR_UPDATE_CHECKER', false );
  */
-if ( is_admin() && defined( 'EXOPITE_NOTIFICATOR_UPDATE_CHECKER' ) && EXOPITE_NOTIFICATOR_UPDATE_CHECKER && version_compare( PHP_VERSION, '7.4', '>=' ) ) {
-
-    /**
-     * A custom update checker for WordPress plugins.
-     *
-     * Useful if you don't want to host your project
-     * in the official WP repository, but would still like it to support automatic updates.
-     * Despite the name, it also works with themes.
-     *
-     * @link http://w-shadow.com/blog/2011/06/02/automatic-updates-for-commercial-themes/
-     * @link https://github.com/YahnisElsts/plugin-update-checker
-     * @link https://github.com/YahnisElsts/wp-update-server
-     */
-    require_once join( DIRECTORY_SEPARATOR, array( EXOPITE_NOTIFICATOR_PATH, 'vendors', 'plugin-update-checker', 'plugin-update-checker.php' ) );
-
-    $MyUpdateChecker = \YahnisElsts\PluginUpdateChecker\v6\PucFactory::buildUpdateChecker(
-        'https://update.joeszalai.org/?action=get_metadata&slug=' . EXOPITE_NOTIFICATOR_PLUGIN_NAME, //Metadata URL.
-        __FILE__, //Full path to the main plugin file.
-        EXOPITE_NOTIFICATOR_PLUGIN_NAME //Plugin slug. Usually it's the same as the name of the directory.
+if ( ( is_admin() || ( defined( 'DOING_CRON' ) && DOING_CRON ) ) && ( ! defined( 'EXOPITE_NOTIFICATOR_UPDATE_CHECKER' ) || EXOPITE_NOTIFICATOR_UPDATE_CHECKER ) ) {
+    require_once EXOPITE_NOTIFICATOR_PATH . 'includes/class-exopite-notificator-github-updater.php';
+    $exopite_notificator_updater = new Exopite_Notificator_GitHub_Updater(
+        __FILE__,
+        EXOPITE_NOTIFICATOR_VERSION,
+        'JoeSz/Exopite-Notificator-WordPress-Plugin',
+        'exopite-notificator.zip'
     );
-
-    /**
-     * add plugin upgrade notification
-     * https://andidittrich.de/2015/05/howto-upgrade-notice-for-wordpress-plugins.html
-     */
-    add_action( 'in_plugin_update_message-' . EXOPITE_NOTIFICATOR_PLUGIN_NAME . DIRECTORY_SEPARATOR . EXOPITE_NOTIFICATOR_PLUGIN_NAME .'.php', 'exopite_notificator_show_upgrade_notification', 10, 2 );
-    function exopite_notificator_show_upgrade_notification( $current_plugin_metadata, $new_plugin_metadata ) {
-
-        /**
-         * Check "upgrade_notice" in readme.txt.
-         *
-         * Eg.:
-         * == Upgrade Notice ==
-         * = 20180624 = <- new version
-         * Notice		<- message
-         *
-         */
-        if ( isset( $new_plugin_metadata->upgrade_notice ) && strlen( trim( $new_plugin_metadata->upgrade_notice ) ) > 0 ) {
-
-            // Display "upgrade_notice".
-            echo sprintf( '<span style="background-color:#d54e21;padding:10px;color:#f9f9f9;margin-top:10px;display:block;"><strong>%1$s: </strong>%2$s</span>', esc_attr( 'Important Upgrade Notice', 'exopite-multifilter' ), esc_html( rtrim( $new_plugin_metadata->upgrade_notice ) ) );
-
-        }
-    }
-
+    $exopite_notificator_updater->register();
 }
-// End Update
 
 /**
  * The core plugin class that is used to define internationalization,
